@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>하루 감사일기</title>
+  <meta name="description" content="오늘의 감사, 만난 사람, 한 일을 편하게 남기는 개인 다이어리" />
+  <meta name="theme-color" content="#F6F0E6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1B1714" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="하루 감사일기" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    /*
+      3 off-phone metaphors considered:
+      1) Warm linen-and-honey diary on a sunlit wooden table (parchment #F6F0E6, honey-amber #B35E1E, deep sage #2F6147)
+      2) Evening terracotta tea mug & candlelit nightstand (clay, soft amber, deep cocoa)
+      3) Sunlit olive greenhouse notebook (moss green, cream paper, terracotta)
+      Chosen: #1 — warm sunlit linen diary. Intimate, dignified, soothing for older eyes and nightly gratitude reflection.
+    */
+    :root {
+      --bg: #F6F0E6;
+      --bg-deep: #ECE3D4;
+      --card: #FFFDF8;
+      --ink: #241E18;
+      --ink-soft: #5A4E41;
+      --line: #DED2BF;
+      --accent: #A9571B;
+      --accent-soft: #F7E8D8;
+      --sage: #2E6046;
+      --sage-soft: #E5EFE8;
+      --danger: #9B3028;
+      --shadow: 0 4px 20px rgba(48, 34, 20, 0.07);
+      --radius: 20px;
+      --font-display: "Hahmlet", serif;
+      --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1B1714;
+        --bg-deep: #25201B;
+        --card: #241F1A;
+        --ink: #F5EFE6;
+        --ink-soft: #C7B9A7;
+        --line: #3C332B;
+        --accent: #E29452;
+        --accent-soft: #3B2B1E;
+        --sage: #7BC09B;
+        --sage-soft: #1E3228;
+        --danger: #F08078;
+        --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 16px 16px calc(36px + env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .hero {
+      padding: 10px 4px 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .hero-sub {
+      margin: 4px 0 0;
+      font-size: 15px;
+      color: var(--ink-soft);
+    }
+
+    .save-badge {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sage);
+      background: var(--sage-soft);
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: transform 0.2s ease, opacity 0.25s ease;
+    }
+
+    .save-badge.pop { transform: scale(1.06); }
+
+    /* Mode Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-deep);
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-body);
+      font-size: 17px;
+      font-weight: 700;
+      min-height: 48px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+
+    .tab-btn:active { transform: scale(0.98); }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(48, 34, 20, 0.08);
+    }
+
+    /* Date navigator */
+    .date-bar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.94); background: var(--accent-soft); }
+
+    .date-center {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      position: relative;
+    }
+
+    .date-label {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      display: block;
+    }
+
+    .date-hint {
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 1px;
+      display: block;
+    }
+
+    .date-picker-hidden {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* Cards / Sections */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-count {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    /* Mood chips */
+    .mood-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 600;
+      min-height: 46px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:active { transform: scale(0.96); }
+    .chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Gratitude rows */
+    .grat-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .grat-row:last-child { margin-bottom: 0; }
+
+    .grat-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--sage-soft);
+      color: var(--sage);
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 9px;
+    }
+
+    input[type="text"], textarea, input[type="search"] {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.5;
+      padding: 11px 14px;
+      border-radius: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    input[type="text"]:focus, textarea:focus, input[type="search"]:focus {
+      border-color: var(--accent);
+      background: var(--card);
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--ink-soft);
+      opacity: 0.72;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .quick-pill {
+      appearance: none;
+      border: 1px dashed var(--line);
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .quick-pill:active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    /* Action buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 0;
+      background: var(--accent);
+      color: #FFFDF8;
+      font-family: var(--font-body);
+      font-size: 18px;
+      font-weight: 700;
+      min-height: 54px;
+      padding: 12px 20px;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(169, 87, 27, 0.25);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-primary:active { transform: scale(0.98); opacity: 0.92; }
+
+    .btn-ghost {
+      appearance: none;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--ink-soft);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 700;
+      min-height: 54px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-ghost:active { background: var(--bg-deep); }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-top: 5px;
+    }
+
+    /* History list */
+    .search-box { margin-bottom: 14px; }
+
+    .entry-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .entry-card:active { transform: scale(0.99); border-color: var(--accent); }
+
+    .entry-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .entry-date {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .entry-mood {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .entry-line {
+      margin: 5px 0;
+      font-size: 16px;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+
+    .entry-tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sage);
+      background: var(--sage-soft);
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin-right: 6px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--ink-soft);
+      font-size: 17px;
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+    }
+
+    .hide { display: none !important; }
+
+    /* Inline confirm box */
+    .confirm-box {
+      background: var(--card);
+      border: 2px solid var(--danger);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .confirm-box p { margin: 0; font-size: 16px; font-weight: 600; color: var(--danger); }
+    .confirm-btns { display: flex; gap: 8px; }
+    .btn-danger {
+      appearance: none;
+      border: 0;
+      background: var(--danger);
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    @media (min-width: 760px) {
+      body { padding: 28px 24px 48px; }
+      .hero h1 { font-size: 34px; }
+      .panel { padding: 22px 24px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <h1>하루 감사일기</h1>
+        <p class="hero-sub">오늘의 감사·만난 사람·한 일을 편하게 남겨요</p>
+      </div>
+      <div id="saveBadge" class="save-badge">준비됨</div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button id="tabWrite" class="tab-btn active" type="button" role="tab" aria-selected="true">오늘 기록</button>
+      <button id="tabList" class="tab-btn" type="button" role="tab" aria-selected="false">지난 기록</button>
+    </div>
+
+    <!-- WRITE VIEW -->
+    <main id="viewWrite">
+      <div class="date-bar">
+        <button id="prevDay" class="icon-btn" type="button" aria-label="이전 날짜">◀</button>
+        <div class="date-center">
+          <span id="dateLabel" class="date-label"></span>
+          <span id="dateHint" class="date-hint"></span>
+          <input id="dateInput" class="date-picker-hidden" type="date" aria-label="날짜 선택" />
+        </div>
+        <button id="nextDay" class="icon-btn" type="button" aria-label="다음 날짜">▶</button>
+      </div>
+
+      <section class="panel">
+        <h2 class="panel-title">오늘의 기분</h2>
+        <div id="moodGrid" class="mood-grid"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>오늘의 감사</span>
+          <span id="gratCount" class="panel-count">0 / 3</span>
+        </h2>
+        <div class="grat-row">
+          <span class="grat-num">1</span>
+          <input id="grat1" type="text" placeholder="작은 것도 좋아요. 오늘 감사한 일 하나" />
+        </div>
+        <div class="grat-row">
+          <span class="grat-num">2</span>
+          <input id="grat2" type="text" placeholder="마음이 따뜻했던 순간이 있었나요?" />
+        </div>
+        <div class="grat-row">
+          <span class="grat-num">3</span>
+          <input id="grat3" type="text" placeholder="오늘도 무사히 지나간 것에 감사해요" />
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">오늘 만난 사람</h2>
+        <div class="quick-row">
+          <button type="button" class="quick-pill" data-add="가족">+ 가족</button>
+          <button type="button" class="quick-pill" data-add="친구">+ 친구</button>
+          <button type="button" class="quick-pill" data-add="지인">+ 지인</button>
+          <button type="button" class="quick-pill" data-add="전화 안부">+ 전화 안부</button>
+          <button type="button" class="quick-pill" data-add="혼자만의 시간">+ 혼자</button>
+        </div>
+        <input id="people" type="text" placeholder="누구를 만났나요? (예: 동생과 점심, 조은님 안부)" />
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">오늘 한 일</h2>
+        <textarea id="did" placeholder="오늘 어떤 하루를 보내셨는지 편하게 적어 보세요."></textarea>
+      </section>
+
+      <div class="actions">
+        <button id="btnSave" class="btn-primary" type="button">오늘 기록 저장</button>
+        <button id="btnGoToday" class="btn-ghost" type="button">오늘로</button>
+      </div>
+
+      <div id="clearWrap" style="text-align:right; margin-top: 10px;">
+        <button id="btnClearAsk" class="quick-pill" type="button" style="border-style:solid; color: var(--danger); border-color: transparent;">이 날짜 기록 비우기</button>
+      </div>
+      <div id="confirmClear" class="confirm-box hide">
+        <p>이 날짜의 기록을 지울까요?</p>
+        <div class="confirm-btns">
+          <button id="btnClearCancel" class="btn-ghost" style="min-height:44px; padding:6px 14px;" type="button">취소</button>
+          <button id="btnClearDo" class="btn-danger" type="button">지우기</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- HISTORY VIEW -->
+    <section id="viewList" class="hide">
+      <div class="stats">
+        <div class="stat-box">
+          <div id="statDays" class="stat-num">0</div>
+          <div class="stat-lbl">기록한 날</div>
+        </div>
+        <div class="stat-box">
+          <div id="statGrat" class="stat-num">0</div>
+          <div class="stat-lbl">모은 감사</div>
+        </div>
+        <div class="stat-box">
+          <div id="statMonth" class="stat-num">0</div>
+          <div class="stat-lbl">이번 달</div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="사람 이름, 감사, 한 일로 검색해 보세요" />
+      </div>
+
+      <div id="entryList"></div>
+
+      <div style="margin-top: 16px; display: flex; justify-content: center;">
+        <a id="exportLink" class="btn-ghost" download="하루-감사일기.txt" href="#">전체 기록 파일(.txt)로 저장</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const PREFIX = "diary:";
+      const MOODS = ["감사해요", "평온해요", "기분 좋아요", "조금 지쳤어요", "힘냈어요"];
+      const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+      const $ = (id) => document.getElementById(id);
+
+      function toKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseKey(key) {
+        const [y, m, d] = key.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatKo(key) {
+        const d = parseKey(key);
+        return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]})`;
+      }
+
+      function todayKey() {
+        return toKey(new Date());
+      }
+
+      function readEntry(key) {
+        try {
+          const raw = localStorage.getItem(PREFIX + key);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function isEmptyEntry(obj) {
+        if (!obj) return true;
+        const g = (obj.gratitudes || []).filter((x) => (x || "").trim());
+        return !obj.mood && g.length === 0 && !(obj.people || "").trim() && !(obj.did || "").trim();
+      }
+
+      function writeEntry(key, obj, showBadge) {
+        if (isEmptyEntry(obj)) {
+          localStorage.removeItem(PREFIX + key);
+        } else {
+          obj.updatedAt = new Date().toISOString();
+          localStorage.setItem(PREFIX + key, JSON.stringify(obj));
+        }
+        if (showBadge) flashSaved("저장됐어요 ✓");
+      }
+
+      function allKeys() {
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(PREFIX)) {
+            const dk = k.slice(PREFIX.length);
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dk) && !isEmptyEntry(readEntry(dk))) {
+              keys.push(dk);
+            }
+          }
+        }
+        return keys.sort((a, b) => b.localeCompare(a));
+      }
+
+      function flashSaved(text) {
+        const badge = $("saveBadge");
+        badge.textContent = text;
+        badge.classList.remove("pop");
+        void badge.offsetWidth;
+        badge.classList.add("pop");
+      }
+
+      let currentKey = sessionStorage.getItem("diary:lastDate") || todayKey();
+      let currentMood = "";
+
+      // Render mood chips
+      const moodGrid = $("moodGrid");
+      MOODS.forEach((m) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = m;
+        b.addEventListener("click", () => {
+          currentMood = currentMood === m ? "" : m;
+          syncMoodChips();
+          persistCurrent(true);
+        });
+        moodGrid.appendChild(b);
+      });
+
+      function syncMoodChips() {
+        Array.from(moodGrid.children).forEach((el) => {
+          el.classList.toggle("active", el.textContent === currentMood);
+        });
+      }
+
+      function updateGratCount() {
+        const cnt = ["grat1", "grat2", "grat3"].filter((id) => $(id).value.trim()).length;
+        $("gratCount").textContent = `${cnt} / 3`;
+      }
+
+      function collectCurrent() {
+        return {
+          mood: currentMood,
+          gratitudes: [$("grat1").value.trim(), $("grat2").value.trim(), $("grat3").value.trim()],
+          people: $("people").value.trim(),
+          did: $("did").value.trim()
+        };
+      }
+
+      function persistCurrent(showBadge) {
+        writeEntry(currentKey, collectCurrent(), showBadge);
+        updateGratCount();
+      }
+
+      function loadDate(key) {
+        currentKey = key;
+        sessionStorage.setItem("diary:lastDate", key);
+        $("dateInput").value = key;
+        $("dateLabel").textContent = formatKo(key);
+        const tk = todayKey();
+        if (key === tk) {
+          $("dateHint").textContent = "오늘";
+        } else {
+          const diff = Math.round((parseKey(key) - parseKey(tk)) / 86400000);
+          $("dateHint").textContent = diff === -1 ? "어제" : diff === 1 ? "내일" : (diff < 0 ? `${Math.abs(diff)}일 전` : `${diff}일 뒤`);
+        }
+
+        const data = readEntry(key) || {};
+        currentMood = data.mood || "";
+        syncMoodChips();
+        const g = data.gratitudes || [];
+        $("grat1").value = g[0] || "";
+        $("grat2").value = g[1] || "";
+        $("grat3").value = g[2] || "";
+        $("people").value = data.people || "";
+        $("did").value = data.did || "";
+        updateGratCount();
+        $("confirmClear").classList.add("hide");
+        $("saveBadge").textContent = isEmptyEntry(data) ? "새 기록" : "불러옴";
+      }
+
+      // Bind inputs
+      ["grat1", "grat2", "grat3", "people", "did"].forEach((id) => {
+        $(id).addEventListener("input", () => {
+          updateGratCount();
+          persistCurrent(true);
+        });
+      });
+
+      document.querySelectorAll(".quick-pill[data-add]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const word = btn.getAttribute("data-add");
+          const inp = $("people");
+          const cur = inp.value.trim();
+          if (!cur) inp.value = word;
+          else if (!cur.includes(word)) inp.value = cur + ", " + word;
+          persistCurrent(true);
+          inp.focus();
+        });
+      });
+
+      $("prevDay").addEventListener("click", () => {
+        const d = parseKey(currentKey);
+        d.setDate(d.getDate() - 1);
+        loadDate(toKey(d));
+      });
+
+      $("nextDay").addEventListener("click", () => {
+        const d = parseKey(currentKey);
+        d.setDate(d.getDate() + 1);
+        loadDate(toKey(d));
+      });
+
+      $("dateInput").addEventListener("change", (e) => {
+        if (e.target.value) loadDate(e.target.value);
+      });
+
+      $("btnSave").addEventListener("click", () => {
+        persistCurrent(true);
+      });
+
+      $("btnGoToday").addEventListener("click", () => {
+        loadDate(todayKey());
+      });
+
+      $("btnClearAsk").addEventListener("click", () => {
+        $("confirmClear").classList.remove("hide");
+      });
+      $("btnClearCancel").addEventListener("click", () => {
+        $("confirmClear").classList.add("hide");
+      });
+      $("btnClearDo").addEventListener("click", () => {
+        localStorage.removeItem(PREFIX + currentKey);
+        loadDate(currentKey);
+        flashSaved("비웠어요");
+      });
+
+      // Tabs
+      function switchTab(mode) {
+        const isWrite = mode === "write";
+        $("tabWrite").classList.toggle("active", isWrite);
+        $("tabWrite").setAttribute("aria-selected", String(isWrite));
+        $("tabList").classList.toggle("active", !isWrite);
+        $("tabList").setAttribute("aria-selected", String(!isWrite));
+        $("viewWrite").classList.toggle("hide", !isWrite);
+        $("viewList").classList.toggle("hide", isWrite);
+        if (!isWrite) renderHistory();
+      }
+
+      $("tabWrite").addEventListener("click", () => switchTab("write"));
+      $("tabList").addEventListener("click", () => switchTab("list"));
+
+      // History + Stats + Export
+      function buildExportText(keys) {
+        const lines = ["[하루 감사일기 전체 기록]", ""];
+        keys.forEach((k) => {
+          const e = readEntry(k);
+          if (!e) return;
+          lines.push(`■ ${formatKo(k)}${e.mood ? " · " + e.mood : ""}`);
+          const g = (e.gratitudes || []).filter((x) => (x || "").trim());
+          if (g.length) {
+            lines.push("  감사:");
+            g.forEach((item, i) => lines.push(`    ${i + 1}. ${item}`));
+          }
+          if (e.people) lines.push(`  만난 사람: ${e.people}`);
+          if (e.did) lines.push(`  한 일: ${e.did}`);
+          lines.push("");
+        });
+        return lines.join("\n");
+      }
+
+      function renderHistory() {
+        const keys = allKeys();
+        const ym = todayKey().slice(0, 7);
+        let totalGrat = 0;
+        let monthDays = 0;
+        keys.forEach((k) => {
+          const e = readEntry(k);
+          if (!e) return;
+          totalGrat += (e.gratitudes || []).filter((x) => (x || "").trim()).length;
+          if (k.startsWith(ym)) monthDays++;
+        });
+        $("statDays").textContent = keys.length;
+        $("statGrat").textContent = totalGrat;
+        $("statMonth").textContent = monthDays;
+
+        const q = $("searchInput").value.trim().toLowerCase();
+        const filtered = keys.filter((k) => {
+          if (!q) return true;
+          const e = readEntry(k);
+          const hay = [k, formatKo(k), e.mood || "", (e.gratitudes || []).join(" "), e.people || "", e.did || ""].join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+
+        const list = $("entryList");
+        list.innerHTML = "";
+        if (!filtered.length) {
+          const div = document.createElement("div");
+          div.className = "empty";
+          div.textContent = q ? "검색된 기록이 없어요." : "아직 남긴 기록이 없어요. 오늘 하루를 한 줄부터 적어 보세요!";
+          list.appendChild(div);
+        } else {
+          filtered.forEach((k) => {
+            const e = readEntry(k);
+            const card = document.createElement("article");
+            card.className = "entry-card";
+            card.addEventListener("click", () => {
+              loadDate(k);
+              switchTab("write");
+            });
+
+            const head = document.createElement("div");
+            head.className = "entry-head";
+            const dEl = document.createElement("span");
+            dEl.className = "entry-date";
+            dEl.textContent = formatKo(k);
+            head.appendChild(dEl);
+            if (e.mood) {
+              const mEl = document.createElement("span");
+              mEl.className = "entry-mood";
+              mEl.textContent = e.mood;
+              head.appendChild(mEl);
+            }
+            card.appendChild(head);
+
+            const g = (e.gratitudes || []).filter((x) => (x || "").trim());
+            if (g.length) {
+              const p = document.createElement("p");
+              p.className = "entry-line";
+              const tag = document.createElement("span");
+              tag.className = "entry-tag";
+              tag.textContent = "감사";
+              p.appendChild(tag);
+              p.appendChild(document.createTextNode(g.join(" · ")));
+              card.appendChild(p);
+            }
+            if (e.people) {
+              const p = document.createElement("p");
+              p.className = "entry-line";
+              const tag = document.createElement("span");
+              tag.className = "entry-tag";
+              tag.textContent = "만남";
+              p.appendChild(tag);
+              p.appendChild(document.createTextNode(e.people));
+              card.appendChild(p);
+            }
+            if (e.did) {
+              const p = document.createElement("p");
+              p.className = "entry-line";
+              const tag = document.createElement("span");
+              tag.className = "entry-tag";
+              tag.textContent = "한 일";
+              p.appendChild(tag);
+              const txt = e.did.length > 90 ? e.did.slice(0, 90) + "…" : e.did;
+              p.appendChild(document.createTextNode(txt));
+              card.appendChild(p);
+            }
+            list.appendChild(card);
+          });
+        }
+
+        const exportText = buildExportText(keys);
+        const link = $("exportLink");
+        const blob = new Blob([exportText], { type: "text/plain;charset=utf-8" });
+        if (link.dataset.blobUrl) URL.revokeObjectURL(link.dataset.blobUrl);
+        const url = URL.createObjectURL(blob);
+        link.dataset.blobUrl = url;
+        link.href = url;
+      }
+
+      $("searchInput").addEventListener("input", renderHistory);
+
+      // Start
+      loadDate(currentKey);
+    })();
+  </script>
+</body>
+</html>

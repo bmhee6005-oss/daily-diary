@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="하루 감사일기">
+  <rect width="512" height="512" fill="#F6F0E6"/>
+  <rect x="110" y="140" width="292" height="252" rx="30" fill="#FFFDF8"/>
+  <path d="M140 140h26v252h-26a30 30 0 0 1-30-30V170a30 30 0 0 1 30-30z" fill="#A9571B"/>
+  <rect x="110" y="140" width="292" height="252" rx="30" fill="none" stroke="#A9571B" stroke-width="12"/>
+  <rect x="196" y="196" width="170" height="16" rx="8" fill="#2E6046"/>
+  <rect x="196" y="240" width="150" height="16" rx="8" fill="#2E6046" opacity="0.75"/>
+  <rect x="196" y="284" width="110" height="16" rx="8" fill="#2E6046" opacity="0.5"/>
+  <circle cx="342" cy="340" r="24" fill="#E7C9A3"/>
+  <polygon points="318,104 364,104 364,206 341,184 318,206" fill="#C97B2E"/>
+</svg>
